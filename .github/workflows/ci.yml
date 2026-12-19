@@ -1,0 +1,35 @@
+name: Aethos Systems CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GCC 14+ Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14
+
+      - name: Build & Verify C23 (01-bitframe)
+        run: |
+          cd 01-bitframe/c23
+          gcc-14 -std=c23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror bitframe.c -o bitframe_c23
+          ./bitframe_c23
+
+      - name: Build & Verify C++23 (01-bitframe)
+        run: |
+          cd 01-bitframe/cpp23
+          g++-14 -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror bitframe.cpp -o bitframe_cpp23
+          ./bitframe_cpp23
+
+      - name: Build & Test Rust 2024 (01-bitframe)
+        run: |
+          cd 01-bitframe/rust24
+          cargo test --release
+          cargo run --release
