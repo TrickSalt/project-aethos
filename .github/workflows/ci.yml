@@ -16,20 +16,16 @@ jobs:
       - name: Install GCC 14+ Toolchain
         run: sudo apt-get update && sudo apt-get install -y gcc-14 g++-14
 
-      - name: Build & Verify C23 (01-bitframe)
+      - name: Build & Verify 01-bitframe (C23 / C++23 / Rust 2024)
         run: |
-          cd 01-bitframe/c23
-          gcc-14 -std=c23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror bitframe.c -o bitframe_c23
-          ./bitframe_c23
+          gcc-14 -std=c23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror 01-bitframe/c23/bitframe.c -o bitframe_c23 && ./bitframe_c23
+          g++-14 -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror 01-bitframe/cpp23/bitframe.cpp -o bitframe_cpp23 && ./bitframe_cpp23
+          cargo test --release --manifest-path 01-bitframe/rust24/Cargo.toml
+          cargo run --release --manifest-path 01-bitframe/rust24/Cargo.toml
 
-      - name: Build & Verify C++23 (01-bitframe)
+      - name: Build & Verify 02-mmap-arena (C23 / C++23 / Rust 2024)
         run: |
-          cd 01-bitframe/cpp23
-          g++-14 -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror bitframe.cpp -o bitframe_cpp23
-          ./bitframe_cpp23
-
-      - name: Build & Test Rust 2024 (01-bitframe)
-        run: |
-          cd 01-bitframe/rust24
-          cargo test --release
-          cargo run --release
+          gcc-14 -std=c23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror 02-mmap-arena/c23/aethos_malloc.c -o aethos_malloc_c23 && ./aethos_malloc_c23
+          g++-14 -std=c++23 -O2 -Wall -Wextra -Wpedantic -Wconversion -Werror 02-mmap-arena/cpp23/aethos_malloc.cpp -o aethos_malloc_cpp23 && ./aethos_malloc_cpp23
+          cargo test --release --manifest-path 02-mmap-arena/rust24/Cargo.toml
+          cargo run --release --manifest-path 02-mmap-arena/rust24/Cargo.toml
